@@ -175,3 +175,28 @@ Open issues:
 - A console window may flash briefly when it runs.
 - The ALERT line only goes to the log file. Nobody is notified (email/Slack is out of scope).
 - To remove: `Unregister-ScheduledTask -TaskName "EnglishRiverPipeline-ArchiveCollector" -Confirm:$false`.
+
+## Finish, 2026-12-19
+
+Commands run:
+```
+python tests/check_archive_collector.py   # Ran 10 tests, OK
+python tests/check_saved_archive.py       # checkpoint 2026-12-17, 56 days 2026-10-23 to 2026-12-17, exit 0
+```
+
+Done-criteria:
+- Clean start downloads each missing day, checkpoint on the latest available day: **met** (saved check + live runs).
+- Re-run downloads nothing new: **met**.
+- Simulated crash or dropped connection leaves no half file, next run recovers: **met in the saved check**, not tested against a real network drop.
+- 404 on the newest day = "not published yet", run does not fail: **met** (live runs on 22 Nov, 7 Dec and 19 Dec, all exit 0).
+- Log shows every attempt, 3-day alert fires in a test: **met** (alert tested only in the saved check, never live).
+- Aim "running daily by early Dec 2026": **met late**, on 19 Dec, with the Task Scheduler stop-gap.
+
+Walkthrough: done with the owner on 2026-12-19, in 8 parts (entry point, `run`, checkpoint, `collect_day`, download and retries, gzip and safe move, log and alert, schedule scripts). The owner said he follows.
+
+Status note: `tasks/INDEX.md` already said READY FOR DRILL on 2026-11-22, before the walkthrough. The walkthrough date has now been added there.
+
+Open issues (still current):
+- The schedule runs only while the owner is logged in. Alerts go only to the log file.
+- An older 404 stops the run with exit 1 even before the 3-day alert threshold. It does not skip ahead.
+- T-009 should replace the Task Scheduler job when Airflow exists.
