@@ -41,3 +41,4 @@ Collect the Environment Agency's daily archive file (`readings-full-YYYY-MM-DD.c
 
 | Date | What changed | Why | Suggested by (owner / IDE) |
 |---|---|---|---|
+| 2026-12-19 | Added a Windows Task Scheduler job (`scripts/register_daily_task.ps1`, `scripts/run_collector.cmd`) that runs the collector daily at 07:00 UK time and appends output to `data/logs/collector_runs.log`. | Meet the aim "running daily by early Dec 2026" before Airflow (T-009) exists. Stop-gap only. | owner |

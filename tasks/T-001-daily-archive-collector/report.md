@@ -136,3 +136,67 @@ Day folders stayed at 29. Checkpoint stayed on `2026-11-20`. The log grew from 3
 - The collector does not re-download a day that is already in the final folder or already in the checkpoint. The design's "re-running a day re-saves the same data" is met by leaving that file in place, not by fetching it again.
 - A crash in the moment after the checkpoint is written and before the log line is appended would leave a saved day with no log line. The next run would not log it either, because that day is no longer missing. This has not happened.
 - `data/tmp/archive/` and `data/state/archive_download_log.jsonl` are not named in `docs/design.md`. They come from the brief.
+
+## Catch-up run, 2026-12-19
+
+Command: `python -u ingest/ingest_readings.py` (exit 0).
+
+- Checkpoint before the run: 2026-12-06.
+- Saved 11 days, 2026-12-07 to 2026-12-17, each in `data/raw/archive/reading_date=YYYY-MM-DD/readings-full.csv.gz`.
+- 2026-12-18 (yesterday UTC) returned 404 and was logged as "not published yet". The run still exited 0, as designed.
+- Checkpoint after the run: 2026-12-17.
+
+## Daily schedule (Windows Task Scheduler), 2026-12-19
+
+The owner asked for the collector to run daily by itself. Logged as a strategy change in `brief.md`.
+
+Files added:
+- `scripts/run_collector.cmd`: runs the collector from the repo root, appends all output to `data/logs/collector_runs.log` (git-ignored with `/data`), and passes on the exit code.
+- `scripts/register_daily_task.ps1`: registers the task `EnglishRiverPipeline-ArchiveCollector`. `-Force` makes it safe to run again (replaces the task).
+
+Commands run:
+```
+powershell -ExecutionPolicy Bypass -File scripts\register_daily_task.ps1
+Start-ScheduledTask -TaskName "EnglishRiverPipeline-ArchiveCollector"
+Get-ScheduledTaskInfo -TaskName "EnglishRiverPipeline-ArchiveCollector"
+```
+Test run: LastTaskResult 0. The log showed checkpoint 2026-12-17, 2026-12-18 not published yet, exit code 0. Next run 07:00.
+
+Concepts (for the drill): Windows Task Scheduler cmdlets (`New-ScheduledTaskAction`, `New-ScheduledTaskTrigger -Daily`, `New-ScheduledTaskSettingsSet`, `Register-ScheduledTask -Force`), batch file basics (`%~dp0` = the script's own folder, `>>` append, `2>&1` send errors to the same log, `exit /b %errorlevel%`), exit codes as the signal a scheduler reads.
+
+Decisions:
+- 07:00 local, not 06:00: Task Scheduler uses UK local time, so 07:00 is never earlier than the design's 06:00 UTC (GMT or BST).
+- `StartWhenAvailable`: if the PC is off or asleep at 07:00, the task runs at the next chance. The checkpoint catches up the missed days.
+- `MultipleInstances IgnoreNew`: two collectors never write the same files at once.
+- `python` from PATH, not a hard-coded path, so no personal path is committed.
+
+Open issues:
+- Runs only while the owner is logged in (no stored password). A run missed at 07:00 happens at the next login.
+- A console window may flash briefly when it runs.
+- The ALERT line only goes to the log file. Nobody is notified (email/Slack is out of scope).
+- To remove: `Unregister-ScheduledTask -TaskName "EnglishRiverPipeline-ArchiveCollector" -Confirm:$false`.
+
+## Finish, 2026-12-19
+
+Commands run:
+```
+python tests/check_archive_collector.py   # Ran 10 tests, OK
+python tests/check_saved_archive.py       # checkpoint 2026-12-17, 56 days 2026-10-23 to 2026-12-17, exit 0
+```
+
+Done-criteria:
+- Clean start downloads each missing day, checkpoint on the latest available day: **met** (saved check + live runs).
+- Re-run downloads nothing new: **met**.
+- Simulated crash or dropped connection leaves no half file, next run recovers: **met in the saved check**, not tested against a real network drop.
+- 404 on the newest day = "not published yet", run does not fail: **met** (live runs on 22 Nov, 7 Dec and 19 Dec, all exit 0).
+- Log shows every attempt, 3-day alert fires in a test: **met** (alert tested only in the saved check, never live).
+- Aim "running daily by early Dec 2026": **met late**, on 19 Dec, with the Task Scheduler stop-gap.
+
+Walkthrough: done with the owner on 2026-12-19, in 8 parts (entry point, `run`, checkpoint, `collect_day`, download and retries, gzip and safe move, log and alert, schedule scripts). The owner said he follows.
+
+Status note: `tasks/INDEX.md` already said READY FOR DRILL on 2026-11-22, before the walkthrough. The walkthrough date has now been added there.
+
+Open issues (still current):
+- The schedule runs only while the owner is logged in. Alerts go only to the log file.
+- An older 404 stops the run with exit 1 even before the 3-day alert threshold. It does not skip ahead.
+- T-009 should replace the Task Scheduler job when Airflow exists.
