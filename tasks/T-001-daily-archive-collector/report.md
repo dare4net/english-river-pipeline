@@ -200,3 +200,12 @@ Open issues (still current):
 - The schedule runs only while the owner is logged in. Alerts go only to the log file.
 - An older 404 stops the run with exit 1 even before the 3-day alert threshold. It does not skip ahead.
 - T-009 should replace the Task Scheduler job when Airflow exists.
+
+## Schedule check, 2026-12-26
+
+Checked `Get-ScheduledTaskInfo`, `data/logs/collector_runs.log`, `data/state/archive_download_log.jsonl` and `python tests/check_saved_archive.py`.
+
+- Scheduled runs on 19, 20, 22, 23, 25 and 26 Dec. None on 21 or 24 Dec (the PC was presumably off or not logged in). The next run caught up each time. Last result 0, next run 27 Dec 07:00.
+- Checkpoint 2026-12-24. Saved archive: 63 days, 2026-10-23 to 2026-12-24, no gaps. Temp folder empty.
+- **A real interruption happened, and the collector recovered.** The 22 Dec run started at 07:13 local (late, as the PC was not available at 07:00). It saved 2026-12-19 at 18:51 UTC, so the PC probably slept in between. It was then stopped (`^C` in the log, no exit-code line) while downloading 2026-12-20. On 23 Dec the next run found no leftover temp file and no half file in the final folder, saved 2026-12-20 and 2026-12-21, and moved on. This is the first real-world check of the crash path. Before this, the crash path was only simulated.
+- Open issue: a run that is killed (not an exception) writes no log line for the day it was on. The JSONL log has no record of the interrupted 2026-12-20 attempt. Only `collector_runs.log` shows it. This is a known limit of logging after the attempt finishes. It has not been changed.
