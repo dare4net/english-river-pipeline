@@ -18,7 +18,7 @@ The full design is in `docs/design.md`. Read it before your first task.
 5. **Status is not yours to close.** When the done-criteria in the brief are met, set the task to READY FOR DRILL and tell the owner. Only the owner and Claude set CLOSED. Use BLOCKED if something outside our control stops the task, and say why.
 6. **Git:** one branch per task (`task/T-001-short-name`), small commits that say what and why, and a pull request when the task is READY FOR DRILL. The owner merges when the task closes.
 7. **Never touch** `drills/` (the owner's no-AI practice), or other tasks' folders.
-8. **No drill, no next task.** The next task starts only after the owner has done the drill for the current one, whether he passes, partly passes or fails. A failed drill does not block the next task; a skipped drill does. Wait until he says the drill is done and the task is CLOSED.
+8. **No drill, no next task.** The next task starts after the first drill attempt is done and marked, whether it is a pass, partial or fail. A retry is optional and can raise the verdict later. Skipping the drill still blocks the next task. Wait until the owner says the drill is done and the task is CLOSED.
 
 ## The strategy belongs to the owner
 - The strategy is the owner's current plan for solving the task. It starts in `brief.md`, and it is allowed to change as you work. Most changes happen in your chat with him, and that is normal.
