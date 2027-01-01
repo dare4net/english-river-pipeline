@@ -61,3 +61,6 @@ The patterns, copied rather than imported: temp folder then move, the 10/30/90 w
 - The alert is a line in the log. Nobody is notified.
 - The schedule needs the PC to be on at some point that day. A day when it stays off is lost.
 - Not tested: a real API failure, or the PC losing power during a run. Failures were simulated.
+
+## Walkthrough (2027-01-01)
+Done with the owner in six parts: entry point, safe move, paging, retries, log and alert, schedule and tests. He said he follows. He moved on with "next" without answering the quick-check questions, so his understanding has not been tested yet.

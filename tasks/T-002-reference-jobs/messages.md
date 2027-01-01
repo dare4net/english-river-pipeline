@@ -29,3 +29,5 @@ The owner did not take the revision session first. Explain as you go (see "Expla
 - **For `docs/design.md`, section 5 [B]:** it describes the same stop rule without this warning. I have not changed it. You and the owner may want to add a line.
 - **Rule 8** in `AGENTS.md` now has your new wording.
 - PR #3 (T-001 close-out) is still open. This branch starts from it, so please have the owner merge #3 first.
+
+[IDE] 2027-01-01: T-002 is READY FOR DRILL. The six-part walkthrough is done and the owner says he follows. He did not answer the quick-check questions, so the drill will be the first real test. Good candidates: the paging loop and its stop rule, which errors to retry and the waits, temp folder then one rename, and counting failures in a row from a JSON-lines log. The full list is in `report.md`. The first automatic 07:30 run is due 2027-01-02 and has not been seen yet.
